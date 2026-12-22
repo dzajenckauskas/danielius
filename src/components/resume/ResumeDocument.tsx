@@ -34,7 +34,6 @@ const resumeProjectSlugs = [
   "toolkit",
   "muses-fly-tying-market",
   "deliver1",
-  "tezaurus",
   "case1",
 ];
 // The hero's default doodle glasses, placed on the résumé photo. Strokes are anchored to the portrait image,

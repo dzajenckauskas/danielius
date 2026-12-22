@@ -329,6 +329,7 @@ export const projects: Project[] = [
     ],
     accent: "sand",
   },
+  /* Tezaurus is hidden for now.
   {
     slug: "tezaurus",
     name: "Tezaurus",
@@ -390,6 +391,7 @@ export const projects: Project[] = [
     ],
     accent: "blue",
   },
+  */
   {
     slug: "muses-fly-tying-market",
     name: "Musės — Fly Tying Market",
