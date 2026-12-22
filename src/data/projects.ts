@@ -3,6 +3,8 @@ export type Project = {
   name: string;
   domain: string;
   url?: string;
+  /** A second public site covered by the same case study. */
+  secondarySite?: { domain: string; url: string };
   repository?: string;
   year: string;
   period: string;
@@ -39,49 +41,52 @@ export const projects: Project[] = [
     location: "United Kingdom · Remote",
     role: "Full-stack Developer",
     summary:
-      "A website for a bespoke-crate workshop, built around a 3D crate that comes apart as you scroll.",
+      "A bespoke-crate workshop's whole system: a 3D website, customer accounts, and a backoffice for quotes, orders, production and costs.",
     cardOutcome:
-      "A crate modelled in code runs smoothly from Retina desktops to old phones, and quote requests arrive ready to price.",
+      "A request from the website becomes a quote, an order, a production job and an invoice in one system, without being retyped.",
     about: [
-      "CASE1 is a UK workshop that builds made-to-measure wooden crates, with fitted foam lining, for antiques, furniture and art. The website has two jobs: show why a crate built around one piece protects it better than a generic box, and collect enough detail in the first message to quote from.",
-      "The centrepiece is a crate that takes itself apart as you scroll. The lid lifts, the panels, battens and screws come away, the foam moves aside and the packed vase is revealed. Below it, a quick-quote form takes every crate a customer needs in one request.",
-      "The project gave me the chance to do real 3D modelling. Instead of modelling in Blender and exporting a mesh, I built the crate in code with Three.js, using AI tools to speed up iteration: I worked out how a real shipping crate goes together, then refined its geometry, materials and lighting against the workshop's own photos until it read as the real thing.",
+      "CASE1 is a UK workshop that builds made-to-measure wooden crates, with fitted foam lining, for antiques, furniture and art. It began as a single-page website with a quote form that arrived by email. It is now the system behind the work, from the first enquiry to the finished crate.",
+      "Customers sign in on case1.co.uk to request quotes, place orders and find their invoices. Staff work in a separate backoffice with two areas: admins handle quotes, companies, orders, invoices, materials, labour and reports, while the workshop sees the production list, job details and cutting plans.",
+      "The public site still opens with the crate I modelled in code with Three.js, which takes itself apart as you scroll to show how a piece is protected.",
     ],
     contribution: [
-      { label: "Modelling in code", detail: "Modelled every board, batten, countersunk screw and foam block on Three.js geometry from one dimension spec, plus a lathe-turned porcelain vase. All textures are generated rather than photographed: wood grain with growth rings, knots and end grain, layered ply edges, CASE1 stencils and a crackled glaze." },
-      { label: "Scroll story", detail: "Turned the model into a pinned five-step story that reassembles when you scroll back. Frames render only while something moves, and the stage warms toward the brand pink with each step so progress still reads on a phone." },
-      { label: "Performance on every device", detail: "Profiled the scene with the CPU throttled 4× and split its start-up into short tasks, taking desktop Lighthouse from 73–86 to 99. Cut draw calls from about 400 to 110 a frame, and added quality tiers that step down one level at a time, ending in pre-rendered stills for phones that can't keep up." },
-      { label: "Quote request", detail: "Built a quick-quote form that takes several crates with sizes, options and up to three photos each, compressed in the browser to fit as email attachments. The team gets a branded email they can reply to directly, behind Turnstile, a honeypot and rate limiting." },
+      { label: "Quote to invoice", detail: "Built the full path from website enquiry to priced proposal, customer checkout, order and PDF invoice, with collection or delivery, a bookable calendar and delivery priced by driving distance." },
+      { label: "Production and labour", detail: "Gave the workshop its own area with job statuses, holds and a printable job pack. Cutting lists plan how each crate's panels fit on plywood sheets and battens, and days worked are recorded on a calendar and shared across that day's orders." },
+      { label: "Materials, costs and reports", detail: "Added purchases, stock counts and recorded material use, which give approximate stock and low-stock warnings, and combined them with labour and direct costs to show profit per order, with reports and CSV export." },
+      { label: "3D website", detail: "Modelled every board, batten, screw and foam block in Three.js from one dimension spec. Profiling took desktop Lighthouse from 73–86 to 99 and draw calls from about 400 to 110 a frame, with pre-rendered stills for phones that can't keep up." },
     ],
     caseStudy: {
       challenge:
-        "A realistic 3D scene had to look right and stay smooth on everything from a Retina desktop to an iPhone in Low Power Mode to an old Android phone, without ever slowing down the headline or the quote form, which are what actually win the workshop its work.",
+        "A made-to-measure product has no fixed price list, and every order touches sales, the workshop and the accounts. The system had to give all three the same facts, while customers see only their own company's data and the workshop never sees costs.",
       decisions: [
-        "The crate lives in code rather than in an exported model, so geometry, textures and the animation share one spec, and every refinement is a small, reviewable change.",
-        "The 3D scene is an enhancement, not a dependency: the headline renders from the server, a still poster of the crate shows first, and the live scene fades in only once its first frame is ready.",
-        "Quality is set by measured frame rate rather than what a device claims, because iPhones under-report their cores and phones report desktop-class CPUs. Stills take over below 20 fps, well under the 30 fps cap of battery-saver modes, so a fast phone in Low Power Mode keeps the live scene.",
-        "Requests arrive as ordinary emails addressed back to the customer, so the team quotes from the inbox they already use instead of learning a new back office.",
+        "One monorepo holds the website, the backoffice and a Strapi API, with shared packages for statuses, pricing, login, and email and PDF templates, so a rule is written once and every app follows it.",
+        "A single table defines which status can follow which, and who may change it. The API refuses anything else, and the apps show only the buttons that table allows.",
+        "Prices are frozen on an order when it is placed, so later changes to materials or settings never alter an agreed price. Double clicks and retries can't create a second order.",
+        "If saving a website enquiry fails, it is still emailed to the team and marked as not saved, so no request is lost.",
       ],
       quality: [
-        "I traced rendering bugs to their cause rather than hiding them: white outlines around the crate came down to how the canvas handled transparency, and dashed board edges on Retina screens to rendering at 1.75× and stretching to 2×.",
-        "Vitest and Playwright cover the quote form, spam checks, emails and the stills fallback against a production build, and every push to main is linted, tested and built before it deploys.",
+        "Around 430 unit, API and browser tests cover pricing, cutting, permissions, orders, invoices and costs, including full journeys against a real PostgreSQL database.",
+        "Every release is linted, tested and booted from its packaged build before it deploys, and a \"How it works\" page in the backoffice explains the rules to staff beside their current test results.",
       ],
       outcome:
-        "The site is live. Visitors see how their piece will be protected on whatever device they use, the workshop receives requests with sizes and photos for every crate, and the crate itself shows that a 3D model built entirely in code can hold up as a production centrepiece.",
+        "The website, customer accounts and backoffice are deployed as one platform. An enquiry no longer stops at an inbox: it can be priced, approved, made, costed and invoiced in the same place.",
     },
     sourceAccess: {
       visibility: "private",
-      note: "Client source code is private. I can demonstrate the live site and walk through the 3D scene and its performance fallbacks in a technical session.",
+      note: "Client source code and the backoffice are private. I can demonstrate the public site and walk through the architecture, production workflow and 3D scene in a technical session.",
     },
     stack: [
       "Next.js 16",
       "React 19",
       "TypeScript",
-      "React Three Fiber",
-      "Three.js",
+      "Strapi 5",
+      "PostgreSQL",
+      "Material UI",
+      "Three.js / React Three Fiber",
       "Tailwind CSS v4",
-      "React Hook Form",
       "Zod",
+      "PDFKit",
+      "npm Workspaces",
       "Nodemailer",
       "Cloudflare Turnstile",
       "Vitest",
@@ -211,59 +216,62 @@ export const projects: Project[] = [
   },
   {
     slug: "opklinika",
-    name: "Ortopedijos Paslaugų Klinika",
+    name: "Ortopedijos Paslaugų Klinika & MOCC",
     domain: "opklinika.lt",
     url: "https://www.opklinika.lt",
+    secondarySite: { domain: "mocc.lt", url: "https://www.mocc.lt" },
     year: "2023",
     period: "March 2023 – Present",
     engagement: "Commercial client project",
     location: "Vilnius, Lithuania",
     role: "Full-stack Developer",
     summary:
-      "A healthcare platform for an orthopaedic clinic — services and an orthopaedic aid catalogue with generated PDFs.",
+      "Two orthopaedic brands on one codebase: a clinic and its 3D-printing partner, sharing a product catalogue and one CMS.",
     cardOutcome:
-      "One managed catalogue supplies patient-facing pages and printable clinical material without duplicate product maintenance.",
+      "One managed catalogue supplies two websites and a printable PDF, while each brand keeps its own identity and search presence.",
     about: [
-      "Ortopedijos Paslaugų Klinika makes specialist orthopaedic services and technical products easier to understand and navigate. The website combines clinic information, consultations, rehabilitation services and a structured catalogue of orthopaedic aids.",
-      "I develop both sides of the platform: the public Next.js website and its Node.js/Strapi backend. Clinic staff maintain services, diagnoses, categories, pricing and products in PostgreSQL-backed content models, and the front end turns that source into responsive pages, enquiry journeys and printable clinical product material.",
+      "Ortopedijos Paslaugų Klinika makes and fits prostheses, orthoses, insoles and orthopaedic footwear in Vilnius. Its partner MOCC (Medicinos centras) handles 3D scanning, design and printing. They share products and a location, but they are separate companies with different things to say.",
+      "I redesigned the clinic's website and then brought mocc.lt onto the same Next.js code. Both sites read from one Strapi backend, where staff manage products, diagnoses, services, prices and articles, and choose which site a service or article appears on.",
     ],
     contribution: [
-      { label: "Content model", detail: "Modelled services, products, diagnoses, reimbursement-rate tables, reviews and pricing in Strapi, choosing static generation, revalidation or request-time rendering per page depending on how often its data changes." },
-      { label: "PDF catalogue", detail: "Generated branded catalogues from live CMS data with React PDF, including embedded fonts, reimbursement tables, images and multi-page pagination." },
-      { label: "Enquiries and delivery", detail: "Built validated enquiry forms and backend email delivery, covered the flow with focused tests and automated deployment of both applications." },
+      { label: "Two brands, one codebase", detail: "Built a brand layer that sets the logo, copy, contacts, navigation, company details and structured data for each site at build time, so opklinika.lt and mocc.lt share every component and fix." },
+      { label: "PDF catalogue", detail: "Rebuilt the printable catalogue with React PDF from live CMS data. Long diagnosis tables no longer overlap across pages, and the file went from 9.9 MB to 0.77 MB." },
+      { label: "Redesign and content", detail: "Redesigned the home, catalogue, product and service pages, and added articles, a full-screen product image viewer and lighter images." },
+      { label: "Enquiries", detail: "Built one contact flow for questions and visit requests on both sites, with branded emails, a honeypot, rate limiting and a filter that holds back suspected scam messages." },
     ],
     caseStudy: {
       challenge:
-        "A detailed healthcare service and orthopaedic aid catalogue has to stay understandable to patients, editable by clinic staff who aren't developers, and reliable in both web and print.",
+        "Two companies needed distinct websites without two codebases to maintain or two copies of the same catalogue competing in search, and the content had to stay clear to patients and editable by staff who aren't developers.",
       decisions: [
-        "One Strapi model feeds the website and the printable catalogue, so clinic staff never maintain the same product information twice.",
-        "The generated PDF streams from a server route instead of being assembled in the browser.",
-        "Enquiries persist before the clinic notification goes out, so a failed email send never loses the submission.",
+        "Everything that differs between the brands lives in one typed configuration, and each site is built and run separately from the same code.",
+        "Pages that exist on both sites name opklinika.lt as the original for search engines, while pages unique to MOCC stand on their own.",
+        "The catalogue PDF is rendered once per deploy and then served from cache, so visitors don't wait for it to be generated.",
+        "Enquiries are saved before any email goes out. Suspected scams are kept for staff to review but don't reach the inbox.",
       ],
       quality: [
-        "The enquiry flow is under test, and each page's rendering strategy matches how often its underlying content actually changes.",
-        "Fonts, long medical tables, images and page breaks are handled explicitly so generated catalogues stay legible in print.",
+        "Tests cover the brand settings, search addresses, catalogue table splitting, the contact form, spam checks and email templates.",
+        "New versions are built beside the running site and switched over only when the build succeeds. A failed MOCC build never affects the clinic's site.",
       ],
       outcome:
-        "Clinic staff maintain one structured source for services and products, and patients see the same information whether they're on the website, reading the generated catalogue, or following up on an enquiry.",
+        "Both sites are live from one codebase. Staff maintain one catalogue, and patients see the same product information on either website and in print.",
     },
     sourceAccess: {
       visibility: "private",
-      note: "Client source code is private. I can demonstrate the public product and explain the React PDF and Strapi architecture in a technical walkthrough.",
+      note: "Client source code is private. I can demonstrate both public sites and explain the multi-brand setup, React PDF and Strapi architecture in a technical walkthrough.",
     },
     stack: [
       "Next.js 15",
       "React 18",
       "TypeScript",
-      "Node.js",
       "Strapi",
       "Material UI",
-      "Emotion",
-      "PostgreSQL",
       "React PDF",
+      "PostgreSQL",
       "React Hook Form / Yup",
       "Nodemailer",
       "Vitest",
+      "Emotion",
+      "Node.js",
       "React Testing Library",
       "GitHub Actions",
       "PM2 / NGINX",
@@ -330,6 +338,64 @@ export const projects: Project[] = [
     accent: "sand",
   },
   {
+    slug: "noreikis",
+    name: "Noreikis",
+    domain: "noreikis.com",
+    url: "https://www.noreikis.com",
+    year: "2023",
+    period: "December 2023 – Present",
+    engagement: "Commercial client project",
+    location: "Lithuania · Remote",
+    role: "Full-stack Developer",
+    summary:
+      "A real estate broker's website, rebuilt around personal trust and a four-step property valuation request.",
+    cardOutcome:
+      "Sellers can request a valuation in four short steps, and the broker receives the property details needed to follow up.",
+    about: [
+      "Ernestas Noreikis is a real estate broker working in Vilnius, Kaunas and Palanga. The website introduces the broker, explains the services, publishes market articles and turns visitors into valuation requests.",
+      "I built the first version in 2023 and rebuilt it in 2026 with a new design and a much smaller front end. Property listings moved out, because the broker already keeps them on Aruodas.lt, so the site now concentrates on what a listings portal can't do: showing who you would be working with.",
+    ],
+    contribution: [
+      { label: "Rebuild", detail: "Moved the site from Material UI and the Pages Router to Next.js 16, server components and Tailwind CSS 4, with no UI framework. Only the interactive parts, such as the forms and mobile menu, ship JavaScript of their own." },
+      { label: "Valuation request", detail: "Designed a four-step form that changes with the property: flats, houses and land each ask for different details, and only the property type, location and contact details are required." },
+      { label: "Performance", detail: "Cut the site's image files from 24 MB to 1.2 MB, then reduced the home page's first-screen images from 372 KB to 78 KB on phones and from 1,070 KB to 219 KB on desktop." },
+      { label: "Backend and leads", detail: "Maintain the Strapi backend behind the content and forms. Enquiries are stored, then sent to the broker as branded emails that can be answered directly." },
+    ],
+    caseStudy: {
+      challenge:
+        "The old site split attention between a personal brand and a listings section that duplicated a portal. The rebuild had to refocus it without losing its existing search presence or the content already in the CMS.",
+      decisions: [
+        "Existing addresses stayed the same, and the retired listing pages redirect permanently instead of returning errors.",
+        "Pages are pre-rendered and refreshed in the background, with an endpoint Strapi can call to update the site as soon as something is published. If the CMS is down, visitors keep getting the last good page.",
+        "Forms post to the site's own server, which checks for spam before passing them on. Strapi can then refuse anything sent to it directly.",
+      ],
+      quality: [
+        "Images are resized for where they appear and warmed up after each deploy, so the first visitor doesn't wait for them to be converted.",
+        "Every push is linted and built before it deploys, and a deploy stops if the CMS isn't responding, leaving the current site running.",
+      ],
+      outcome:
+        "The rebuilt site is live with a clear path from meeting the broker to asking for a valuation, and articles, reviews and FAQs can still be updated without a developer.",
+    },
+    sourceAccess: {
+      visibility: "private",
+      note: "Client source code is private. I can walk through the rebuild, the valuation form and the caching setup without exposing client content or credentials.",
+    },
+    stack: [
+      "Next.js 16",
+      "React 19",
+      "TypeScript",
+      "Tailwind CSS v4",
+      "Strapi",
+      "PostgreSQL",
+      "Node.js",
+      "Nodemailer",
+      "GitHub Actions",
+      "PM2 / NGINX",
+    ],
+    accent: "blue",
+  },
+  /* Tezaurus is hidden for now.
+  {
     slug: "tezaurus",
     name: "Tezaurus",
     domain: "tezaurus.lt",
@@ -390,6 +456,7 @@ export const projects: Project[] = [
     ],
     accent: "blue",
   },
+  */
   {
     slug: "muses-fly-tying-market",
     name: "Musės — Fly Tying Market",
@@ -455,69 +522,6 @@ export const projects: Project[] = [
     ],
     accent: "lilac",
   },
-  /* Noreikis is hidden for now.
-  {
-    slug: "noreikis",
-    name: "Noreikis",
-    domain: "noreikis.com",
-    url: "https://www.noreikis.com",
-    year: "2023",
-    period: "December 2023 – Present",
-    engagement: "Commercial client project",
-    location: "Lithuania · Remote",
-    role: "Full-stack Developer",
-    summary:
-      "A real estate website combining broker positioning, property discovery and structured enquiries.",
-    cardOutcome:
-      "The broker manages listings and articles directly, while buyers and sellers get clear discovery and enquiry paths.",
-    about: [
-      "Noreikis is a digital presence for a Lithuanian real estate broker, bringing personal positioning, active listings, sold properties, market content and client recommendations into one coherent experience.",
-      "I develop both sides of the platform: a server-rendered Next.js website and its Node.js/Strapi backend. The broker controls listings, articles, testimonials and search metadata directly, while contextual contact and valuation journeys turn that content into structured leads.",
-    ],
-    contribution: [
-      { label: "Content model and discovery", detail: "Modelled properties, categories, articles, recommendations, galleries and SEO metadata in Strapi, and built server-rendered listing and editorial pages with sorting and filtering on top of it." },
-      { label: "Adaptive enquiries", detail: "Created conditional contact and valuation forms whose fields adapt to the selected property type." },
-      { label: "Backend delivery", detail: "Persisted enquiries through custom backend controllers, sent branded notifications and automated deployment of both applications." },
-    ],
-    caseStudy: {
-      challenge:
-        "A distinctive personal brand has to sit alongside current property inventory, broker-managed editorial content and lead capture detailed enough to support real valuation follow-up.",
-      decisions: [
-        "Listings, articles and metadata live in Strapi, so the broker updates the site without a front-end release.",
-        "Server rendering covers current inventory, and the sitemap generates from that same content source.",
-        "Property-type dependencies are centralised in form schemas, and enquiries persist before notifications go out.",
-      ],
-      quality: [
-        "Routing runs on next-i18next, ready for additional locales; Lithuanian is the only one enabled in production today.",
-        "Motion is used as optional visual polish, and front-end/API deployment is automated through GitHub Actions.",
-      ],
-      outcome:
-        "The broker keeps inventory and articles current without developer involvement, and buyers and sellers get a clear path from discovery to enquiry.",
-    },
-    sourceAccess: {
-      visibility: "private",
-      note: "Client source code is private. Product decisions and implementation patterns can be discussed without exposing proprietary content or credentials.",
-    },
-    stack: [
-      "Next.js 14",
-      "React 18",
-      "TypeScript",
-      "Node.js",
-      "Strapi",
-      "Material UI",
-      "Emotion",
-      "PostgreSQL",
-      "React Hook Form",
-      "Yup",
-      "Nodemailer",
-      "Framer Motion",
-      "next-i18next",
-      "GitHub Actions",
-      "PM2 / NGINX",
-    ],
-    accent: "sand",
-  },
-  */
 ];
 
 export function getProject(slug: string) {
