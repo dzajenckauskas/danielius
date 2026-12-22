@@ -75,6 +75,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 />
               </a>
             )}
+            {project.secondarySite && (
+              <a className="secondary-button" href={project.secondarySite.url} target="_blank" rel="noreferrer noopener">
+                Visit {project.secondarySite.domain}
+                <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </a>
+            )}
             {project.repository && (
               <a className="secondary-button" href={project.repository} target="_blank" rel="noreferrer noopener">
                 <Github className="h-4 w-4" aria-hidden />

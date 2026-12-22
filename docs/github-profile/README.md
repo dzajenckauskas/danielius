@@ -108,9 +108,9 @@ Full-stack development across international-removals quotation and booking, a No
 
 ### [CASE1](https://zajenckauskas.lt/projects/case1)
 
-A bespoke-crate workshop's website. A crate I modelled in code with Three.js comes apart board by board as you scroll; profiling took desktop Lighthouse from 73–86 to 99 and draw calls from about 400 to 110, with device tiers and pre-rendered stills keeping it smooth on old phones.
+A bespoke-crate workshop's whole system: a public site with a crate modelled in Three.js, customer accounts, and a backoffice for quotes, orders, invoices, production, materials, labour and reports. Three apps share one set of status, pricing and document rules, covered by around 430 unit, API and browser tests.
 
-`Next.js` · `React Three Fiber` · `Three.js` · `TypeScript` · `Zod` · `Nodemailer` · `Playwright`
+`Next.js` · `TypeScript` · `Strapi` · `PostgreSQL` · `Material UI` · `Three.js` · `Vitest` · `Playwright`
 
 The complete set of client work and technical case studies is available on my [portfolio](https://zajenckauskas.lt/projects).
 

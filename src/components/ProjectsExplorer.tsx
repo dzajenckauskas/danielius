@@ -60,6 +60,14 @@ export function ProjectsExplorer() {
                     {project.domain}<ArrowUpRight aria-hidden="true" />
                   </a>
                 ) : project.domain}
+                {project.secondarySite && (
+                  <>
+                    {" · "}
+                    <a className="project-domain-link" href={project.secondarySite.url} target="_blank" rel="noreferrer noopener" aria-label={`Visit ${project.secondarySite.domain}`}>
+                      {project.secondarySite.domain}<ArrowUpRight aria-hidden="true" />
+                    </a>
+                  </>
+                )}
               </p>
               <h2>{project.name}</h2>
               <span>{project.role}</span>

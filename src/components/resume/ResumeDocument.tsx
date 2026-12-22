@@ -33,8 +33,9 @@ const resumeProjectSlugs = [
   "lobasoft-enterprise-platform",
   "toolkit",
   "muses-fly-tying-market",
-  "deliver1",
   "case1",
+  "deliver1",
+  "opklinika",
 ];
 // The hero's default doodle glasses, placed on the résumé photo. Strokes are anchored to the portrait image,
 // so the same cover maths as the hero keeps them on the face; widths scale from the hero's ~400px-wide portrait.
